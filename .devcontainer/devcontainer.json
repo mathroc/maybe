@@ -3,9 +3,7 @@
 {
 	"name": "texthtml/maybe",
 	"build": {
-		"dockerfile": "../.docker/Dockerfile",
-		// Update 'VARIANT' to pick an Alpine version: 3.12, 3.13, 3.14, 3.15
-		"args": { "VARIANT": "3.14" }
+		"dockerfile": "../.docker/Dockerfile"
 	},
 	"workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
 	"workspaceFolder": "/app",

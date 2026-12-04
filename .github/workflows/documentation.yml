@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ "main" ]
 
+env:
+  # renovate: datasource=docker depName=php
+  PHP_VERSION: "8.3"
+
 jobs:
   build:
 
@@ -20,7 +24,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
+          php-version: ${{ env.PHP_VERSION }}
           ini-values:  zend.assertions=1,  assert.exception=1
 
       - name: Validate composer.json and composer.lock
