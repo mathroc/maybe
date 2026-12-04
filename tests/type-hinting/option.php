@@ -22,7 +22,7 @@ use TH\Maybe\Tests\TypeHinting\option as here;
 function test_generic_type(Option $option): int
 {
     /** @psalm-suppress RedundantConditionGivenDocblockType 🎯 */
-    // @mago-expect analysis:redundant-condition 🎯
+    // @mago-expect analysis:redundant-condition-given-docblock-type 🎯
     // @phpstan-ignore-next-line 🎯 Call to function is_string() with string will always evaluate to true.
     if (\is_string($option->unwrap())) {
         // @mago-expect analysis:invalid-return-statement 🎯
@@ -105,7 +105,7 @@ function test_instanceof_some(Option $option): int
 function test_instanceof_none(Option $option): int
 {
     if ($option instanceof Option\None) {
-        // @mago-expect analysis:impossible-type-comparison 🎯
+        // @mago-expect analysis:docblock-type-contradiction 🎯
         // @mago-expect analysis:never-return 🎯
         /** @psalm-suppress NoValue,MissingThrowsDocblock,TypeDoesNotContainType 🎯 */
         // @phpstan-ignore-next-line 🎯 Function test_instanceof_none() throws checked exception RuntimeException but it's missing from the PHPDoc @throws tag.

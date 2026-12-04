@@ -20,7 +20,7 @@ use TH\Maybe\Result;
 function test_generic_type(Result $result): int
 {
     /** @psalm-suppress RedundantConditionGivenDocblockType 🎯 Docblock type string always contains string */
-    // @mago-expect analysis:redundant-condition 🎯
+    // @mago-expect analysis:redundant-condition-given-docblock-type 🎯
     // @phpstan-ignore-next-line 🎯 Call to function is_string() with string will always evaluate to true.
     if (\is_string($result->unwrap())) {
         // @mago-expect analysis:invalid-return-statement 🎯
@@ -60,7 +60,6 @@ function test_is_ok(Result $result): int
 function test_is_none(Result $result): string
 {
     if ($result->isErr()) {
-        // @mago-ignore analysis:mixed-return-statement 🙈 mago loses E when narrowing via isErr(), sees unwrapErr() as mixed
         /** @psalm-suppress MissingThrowsDocblock 🙈 Throwable is thrown but not caught - please either catch or add a @throws annotation */
         return $result->unwrapErr();
     }
