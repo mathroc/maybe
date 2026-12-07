@@ -98,6 +98,8 @@ function test_ify_to_err(): Result
 
 /**
  * @throws \Throwable
+ *
+ * @psalm-suppress InvalidReturnType 🎯
  */
 function test_to_err_unwrap_err_type(): string
 {
@@ -111,8 +113,8 @@ function test_to_err_unwrap_err_type(): string
         return 'ok';
     }
 
-    // 🫥 psalm: blind spot — misses that the error is `RuntimeException|string`, not `string` (phpstan & mago both flag it)
     // @mago-expect analysis:invalid-return-statement 🎯
+    /** @psalm-suppress InvalidReturnStatement 🎯 */
     // @phpstan-ignore-next-line 🎯 should return string but returns RuntimeException|string.
     return $result->unwrapErr();
 }
