@@ -14,6 +14,11 @@
       "matchFileNames": [".github/workflows/documentation.yml"],
       "matchDepNames": ["php"],
       "allowedVersions": "<=8.3"
+    },
+    {
+      "description": "mago's binaries are uploaded to the GitHub release some time after the version is published on Packagist; wait so the vendor/bin/mago wrapper can download them",
+      "matchPackageNames": ["carthage-software/mago"],
+      "minimumReleaseAge": "1 hour"
     }
   ]
 }
