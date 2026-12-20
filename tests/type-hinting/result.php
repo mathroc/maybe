@@ -46,11 +46,13 @@ function test_is_ok(Result $result): int
         return $result->unwrap();
     }
 
-    // 🫥 phpstan: blind spot — misses that unwrap() always throws here (mago flags the dead return, psalm the undocumented throw)
+    // 🫥 phpstan: blind spot — misses that unwrap() always throws here (mago & psalm flag the dead return, psalm also the undocumented throw)
     // @mago-expect analysis:impossible-type-comparison 🎯 `$result` of type `Err<int>` can never be `Ok`
     // @mago-expect analysis:never-return 🎯
     /**
-     * @psalm-suppress MissingThrowsDocblock 🎯 Throwable is thrown but not caught - please either catch or add a @throws annotation */
+     * @psalm-suppress NoValue 🎯 All possible types for this return were invalidated - This may be dead code
+     * @psalm-suppress MissingThrowsDocblock 🎯 Throwable is thrown but not caught - please either catch or add a @throws annotation
+     */
     return $result->unwrap();
 }
 
@@ -87,6 +89,7 @@ function test_trap_to_err(): Result
 function test_ify_to_err(): Result
 {
     $strtotime = Result\ify(
+        /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, int|null=)` */
         // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, int|null=)` (https://github.com/phpstan/phpstan/issues/6873)
         \strtotime(...),
         exceptionClass: \RuntimeException::class,

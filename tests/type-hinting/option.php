@@ -50,7 +50,7 @@ function test_is_some(Option $option): int
 
     // @mago-expect analysis:impossible-type-comparison 🎯
     // @mago-expect analysis:never-return 🎯
-    /** @psalm-suppress MissingThrowsDocblock 🎯 */
+    /** @psalm-suppress NoValue,MissingThrowsDocblock 🎯 */
     // @phpstan-ignore-next-line 🎯 Function test_is_some() throws checked exception RuntimeException but it's missing from the PHPDoc @throws tag.
     return $option->unwrap();
 }
@@ -151,6 +151,7 @@ function test_none_value_and_is_some_never_returns(): void
  */
 function test_ify_return_type(): Option
 {
+    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)` */
     // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string)` (callable arguments can't be templated: https://github.com/phpstan/phpstan/issues/6873)
     return Option\ify(\strtolower(...))('FRUITS');
 }
@@ -162,7 +163,10 @@ function test_ify_return_type(): Option
 function test_ify_wrong_return_type(): Option
 {
     // @mago-expect analysis:invalid-return-statement 🎯
-    /** @psalm-suppress InvalidReturnStatement 🎯 */
+    /**
+     * @psalm-suppress InvalidReturnStatement 🎯
+     * @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)`
+     */
     // @phpstan-ignore-next-line 🎯 should return Option<int> but returns Option<string> (+ 🙈 the `callable(mixed...)` false positive above)
     return Option\ify(\strtolower(...))('FRUITS');
 }
@@ -170,6 +174,7 @@ function test_ify_wrong_return_type(): Option
 function test_ify_closure_arguments_are_unchecked(): void
 {
     // 🫥 phpstan & psalm & mago: blind spot — the returned closure is `Closure(mixed...)`, so passing an int to `strtolower()` goes unnoticed (https://github.com/phpstan/phpstan/issues/6873, https://github.com/vimeo/psalm/issues/11104)
+    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)` */
     // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string)`
     Option\ify(\strtolower(...))(42);
 }
@@ -195,12 +200,14 @@ function test_is_some_wrong_return_type(): void
  */
 function test_try_ify_is_some(): Option
 {
+    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)` */
     // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)`
     return Option\tryIfy(\strpos(...), isSome: \is_int(...))(haystack: 'fruits', needle: 'u');
 }
 
 function test_ify_none_value_and_is_some_never_returns(): void
 {
+    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)` */
     // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)`
     Option\ify(\strpos(...), noneValue: false, isSome: \is_int(...));
 
