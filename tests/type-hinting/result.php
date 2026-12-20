@@ -89,8 +89,6 @@ function test_trap_to_err(): Result
 function test_ify_to_err(): Result
 {
     $strtotime = Result\ify(
-        /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, int|null=)` */
-        // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, int|null=)` (https://github.com/phpstan/phpstan/issues/6873)
         \strtotime(...),
         exceptionClass: \RuntimeException::class,
         toErr: static fn (int|false $t): Option => $t === false ? Option\some('invalid date') : Option\none(),
@@ -162,4 +160,44 @@ function test_to_err_default_exception_class(): Result
         static fn (): int => \random_int(min: 0, max: 10),
         toErr: static fn (int $i): Option => $i > 5 ? Option\some('too big') : Option\none(),
     );
+}
+
+/**
+ * @return Result<string,\RuntimeException|string>
+ */
+function test_ify_return_type(): Result
+{
+    return Result\ify(
+        \strtolower(...),
+        exceptionClass: \RuntimeException::class,
+        toErr: static fn (string $s): Option => $s === '' ? Option\some('empty') : Option\none(),
+    )('FRUITS');
+}
+
+/**
+ * @return Result<int,\RuntimeException|string>
+ */
+function test_ify_without_arguments_return_type(int $n): Result
+{
+    return Result\ify(
+        static fn (): int => $n,
+        exceptionClass: \RuntimeException::class,
+        toErr: static fn (int $i): Option => $i > 5 ? Option\some('too big') : Option\none(),
+    )();
+}
+
+/**
+ * @return Result<int,\RuntimeException|string>
+ * @psalm-suppress InvalidReturnType 🎯
+ */
+function test_ify_wrong_return_type(): Result
+{
+    // @mago-expect analysis:invalid-return-statement 🎯
+    /** @psalm-suppress InvalidReturnStatement 🎯 */
+    // @phpstan-ignore-next-line 🎯 should return Result<int, RuntimeException|string> but returns Result<string, RuntimeException|string>
+    return Result\ify(
+        \strtolower(...),
+        exceptionClass: \RuntimeException::class,
+        toErr: static fn (string $s): Option => $s === '' ? Option\some('empty') : Option\none(),
+    )('FRUITS');
 }

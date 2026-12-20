@@ -171,10 +171,12 @@ function trap(callable $callback, array|string $exceptionClass = \Exception::cla
  * $r->unwrap(); // @throws RuntimeException Could not convert string to time
  * ```
  *
+ * Static analysers accept a `$callback` with up to 5 required parameters (its arguments are not checked).
+ *
  * @template U
  * @template E of \Throwable
  * @template F
- * @param callable(mixed...):U $callback
+ * @param callable():U|callable(never):U|callable(never, never):U|callable(never, never, never):U|callable(never, never, never, never):U|callable(never, never, never, never, never):U $callback
  * @param list<class-string<E>>|class-string<E> $exceptionClass
  * @param (callable(U):Option<F>)|null $toErr
  * @return \Closure(mixed...):Result<U,E|F>
@@ -184,6 +186,7 @@ function ify(callable $callback, array|string $exceptionClass = \Exception::clas
 {
     // @mago-ignore analysis:unhandled-thrown-type -- rethrowing exceptions not in $exceptionClass is the point
     return static fn (mixed ...$args): Result => Result\trap(
+        // @mago-expect analysis:too-many-arguments -- `$callback`'s arity is only known by the caller, which passes the arguments
         static fn () => $callback(...$args),
         $exceptionClass,
         $toErr,

@@ -151,8 +151,6 @@ function test_none_value_and_is_some_never_returns(): void
  */
 function test_ify_return_type(): Option
 {
-    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)` */
-    // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string)` (callable arguments can't be templated: https://github.com/phpstan/phpstan/issues/6873)
     return Option\ify(\strtolower(...))('FRUITS');
 }
 
@@ -163,19 +161,14 @@ function test_ify_return_type(): Option
 function test_ify_wrong_return_type(): Option
 {
     // @mago-expect analysis:invalid-return-statement 🎯
-    /**
-     * @psalm-suppress InvalidReturnStatement 🎯
-     * @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)`
-     */
-    // @phpstan-ignore-next-line 🎯 should return Option<int> but returns Option<string> (+ 🙈 the `callable(mixed...)` false positive above)
+    /** @psalm-suppress InvalidReturnStatement 🎯 */
+    // @phpstan-ignore-next-line 🎯 should return Option<int> but returns Option<string>
     return Option\ify(\strtolower(...))('FRUITS');
 }
 
 function test_ify_closure_arguments_are_unchecked(): void
 {
     // 🫥 phpstan & psalm & mago: blind spot — the returned closure is `Closure(mixed...)`, so passing an int to `strtolower()` goes unnoticed (https://github.com/phpstan/phpstan/issues/6873, https://github.com/vimeo/psalm/issues/11104)
-    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string)` */
-    // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string)`
     Option\ify(\strtolower(...))(42);
 }
 
@@ -200,21 +193,81 @@ function test_is_some_wrong_return_type(): void
  */
 function test_try_ify_is_some(): Option
 {
-    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)` */
-    // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)`
     return Option\tryIfy(\strpos(...), isSome: \is_int(...))(haystack: 'fruits', needle: 'u');
 }
 
 function test_ify_none_value_and_is_some_never_returns(): void
 {
-    /** @psalm-suppress InvalidArgument 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)` */
-    // @phpstan-ignore-next-line 🙈 `callable(mixed...)` rejects `Closure(string, string, int=)`
     Option\ify(\strpos(...), noneValue: false, isSome: \is_int(...));
 
     // @mago-expect analysis:unevaluated-code 🎯
     /** @psalm-suppress UnevaluatedCode 🎯 Expressions after return/throw/continue */
     // @phpstan-ignore-next-line 🎯 Unreachable statement - code above always terminates.
     echo 'unreachable';
+}
+
+/**
+ * @return Option<int>
+ */
+function test_ify_without_arguments_return_type(int $n): Option
+{
+    return Option\ify(static fn (): int => $n)();
+}
+
+/**
+ * @return Option<string>
+ */
+function test_try_ify_return_type(): Option
+{
+    return Option\tryIfy(\strtolower(...))('FRUITS');
+}
+
+/**
+ * @return Option<int>
+ * @psalm-suppress InvalidReturnType 🎯
+ */
+function test_try_ify_wrong_return_type(): Option
+{
+    // @mago-expect analysis:invalid-return-statement 🎯
+    /** @psalm-suppress InvalidReturnStatement 🎯 */
+    // @phpstan-ignore-next-line 🎯 should return Option<int> but returns Option<string>
+    return Option\tryIfy(\strtolower(...))('FRUITS');
+}
+
+/**
+ * @return Option<string>
+ */
+function test_ify_variadic_and_optional_parameters(): Option
+{
+    return Option\ify(static fn (string $glue = ',', string ...$pieces): string => \implode($glue, $pieces))('-', 'a', 'b');
+}
+
+/**
+ * @return Option<int>
+ */
+function test_ify_five_required_parameters(): Option
+{
+    return Option\ify(static fn (int $a, int $b, int $c, int $d, int $e): int => $a + $b + $c + $d + $e)(1, 2, 3, 4, 5);
+}
+
+/**
+ * @return Option<int>
+ */
+function test_ify_six_required_parameters(): Option
+{
+    // `$callback` is typed as a union of `callable(never, …):U` up to 5 parameters (see `Option\ify()`)
+    // @mago-expect lint:excessive-parameter-list 🎯 mago's linter also caps parameter lists at 5
+    // @mago-expect analysis:invalid-argument 🙈 callbacks with more than 5 required parameters are rejected
+    /** @psalm-suppress InvalidArgument 🙈 callbacks with more than 5 required parameters are rejected */
+    // @phpstan-ignore-next-line 🙈 callbacks with more than 5 required parameters are rejected
+    return Option\ify(static fn (int $a, int $b, int $c, int $d, int $e, int $f): int => $a + $b + $c + $d + $e + $f)(
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+    );
 }
 
 /**

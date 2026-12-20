@@ -210,8 +210,10 @@ function tryOf(
  * self::assertEq($strpos("fruits", "z"), Option\none());
  * ```
  *
+ * Static analysers accept a `$callback` with up to 5 required parameters (its arguments are not checked).
+ *
  * @template U
- * @param callable(mixed...):U $callback
+ * @param callable():U|callable(never):U|callable(never, never):U|callable(never, never, never):U|callable(never, never, never, never):U|callable(never, never, never, never, never):U $callback
  * @param (callable(U):bool)|null $isSome
  * @return ($isSome is null ? \Closure(mixed...):Option<U> : ($noneValue is null ? \Closure(mixed...):Option<U> : never))
  * @throws \InvalidArgumentException if both `$noneValue` and `$isSome` are given
@@ -223,6 +225,7 @@ function ify(callable $callback, mixed $noneValue = null, bool $strict = true, ?
     // Pick the conversion once here rather than on every call of the returned closure.
     if ($isSome !== null) {
         return static function (mixed ...$args) use ($callback, $isSome): Option {
+            // @mago-expect analysis:too-many-arguments -- `$callback`'s arity is only known by the caller, which passes the arguments
             $value = $callback(...$args);
 
             return $isSome($value)
@@ -233,6 +236,7 @@ function ify(callable $callback, mixed $noneValue = null, bool $strict = true, ?
 
     if ($strict) {
         return static function (mixed ...$args) use ($callback, $noneValue): Option {
+            // @mago-expect analysis:too-many-arguments -- `$callback`'s arity is only known by the caller, which passes the arguments
             $value = $callback(...$args);
 
             return $value === $noneValue
@@ -242,6 +246,7 @@ function ify(callable $callback, mixed $noneValue = null, bool $strict = true, ?
     }
 
     return static function (mixed ...$args) use ($callback, $noneValue): Option {
+        // @mago-expect analysis:too-many-arguments -- `$callback`'s arity is only known by the caller, which passes the arguments
         $value = $callback(...$args);
 
         // @mago-expect analysis:possibly-null-operand -- left: `$value` may be null, comparing it to `$noneValue` is the point
@@ -284,9 +289,11 @@ function ify(callable $callback, mixed $noneValue = null, bool $strict = true, ?
  * // @throws DivisionByZeroError Division by zero
  * ```
  *
+ * Static analysers accept a `$callback` with up to 5 required parameters (its arguments are not checked).
+ *
  * @template U
  * @template E of \Throwable
- * @param callable(mixed...):U $callback
+ * @param callable():U|callable(never):U|callable(never, never):U|callable(never, never, never):U|callable(never, never, never, never):U|callable(never, never, never, never, never):U $callback
  * @param list<class-string<E>>|class-string<E> $exceptionClass
  * @param (callable(U):bool)|null $isSome
  * @return ($isSome is null ? \Closure(mixed...):Option<U> : ($noneValue is null ? \Closure(mixed...):Option<U> : never))
