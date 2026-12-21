@@ -85,7 +85,6 @@ function test_instanceof_some(Option $option): int
          * @psalm-suppress MissingThrowsDocblock 🙈 https://github.com/vimeo/psalm/issues/2912
          * @psalm-suppress RedundantCondition 🎯
          */
-        // @phpstan-ignore-next-line 🙈 phpstan cannot bind Some's template T through the Option<int>&Some intersection, so it infers mixed (psalm resolves int via unwrap()'s @return T)
         return $option->unwrap();
     }
 
