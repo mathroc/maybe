@@ -888,16 +888,16 @@
         },
         {
             "name": "carthage-software/mago",
-            "version": "1.72.1",
+            "version": "1.73.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "0c1fd03319fdff8593dd0ac97b3f0edf2c260dbe"
+                "reference": "250dfe6993dc4f05539f829823b171afeb8e8f02"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/0c1fd03319fdff8593dd0ac97b3f0edf2c260dbe",
-                "reference": "0c1fd03319fdff8593dd0ac97b3f0edf2c260dbe",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/250dfe6993dc4f05539f829823b171afeb8e8f02",
+                "reference": "250dfe6993dc4f05539f829823b171afeb8e8f02",
                 "shasum": ""
             },
             "require": {
@@ -940,7 +940,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.72.1"
+                "source": "https://github.com/carthage-software/mago/tree/1.73.0"
             },
             "funding": [
                 {
@@ -948,8 +948,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-27T17:50:46+00:00",
-            "published-time": "2026-12-27T17:51:47+00:00"
+            "time": "2026-12-28T07:32:34+00:00",
+            "published-time": "2026-12-28T07:33:56+00:00"
         },
         {
             "name": "colinodell/json5",
